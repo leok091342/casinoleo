@@ -1,1 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Casino</title>
 
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #0f172a;
+  color: white;
+}
+
+/* Sidebar Menü */
+#sidebar {
+  position: fixed;
+  left: -250px;
+  top: 0;
+  width: 250px;
+  height: 100%;
+  background: #020617;
+  transition: 0.3s;
+  padding-top: 60px;
+}
+
+#sidebar button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  background: none;
+  color: white;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+#sidebar button:hover {
+  background: #1e293b;
+}
+
+#menuBtn {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+#money {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 20px;
+}
+
+section {
+  display: none;
+  text-align: center;
+  margin-top: 100px;
+}
+
+.active {
+  display: block;
+}
+
+/* Roulette Rad */
+#wheel {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 10px solid white;
+  margin: 20px auto;
+  transition: transform 2s ease-out;
+}
+</style>
+</head>
+
+<body>
+
+<div id="menuBtn" onclick="toggleMenu()">☰</div>
+<div id="money"></div>
+
+<div id="sidebar">
+  <button onclick="showTab('roulette')">🎡 Roulette</button>
+  <button onclick="showTab('blackjack')">🃏 Blackjack</button>
+  <button onclick="showTab('leaderboard')">🏆 Leaderboard</button>
+</div>
+
+<section id="login" class="active">
+  <h1>Login</h1>
+  <input id="username" placeholder="Name">
+  <button onclick="login()">Start</button>
+</section>
+
+<section id="roulette">
+  <h1>🎡 Roulette</h1>
+  <div id="wheel"></div>
+  <input id="betR" type="number" placeholder="Einsatz">
+  <br>
+  <button onclick="allIn('betR')">ALL IN</button>
+  <button onclick="spin()">Drehen</button>
+  <p id="rResult"></p>
+</section>
+
+<section id="blackjack">
+  <h1>🃏 Blackjack</h1>
+  <input id="betB" type="number">
+  <br>
+  <button onclick="allIn('betB')">ALL IN</button>
+  <button onclick="playBJ()">Spielen</button>
+  <p id="bjResult"></p>
+</section>
+
+<section id="leaderboard">
+  <h1>🏆 Leaderboard</h1>
+  <p id="lb"></p>
+</section>
+
+<script>
+let money = localStorage.getItem("money") || 1000;
+let user = localStorage.getItem("user");
+
+function save() {
+  localStorage.setItem("money", money);
+}
+
+function update() {
+  if (money <= 0) {
+    alert("+1000€ Bonus 💸");
+    money = 1000;
+  }
+  document.getElementById("money").innerText = "💰 " + money + "€";
+  save();
+}
+
+function toggleMenu() {
+  let s = document.getElementById("sidebar");
+  s.style.left = s.style.left === "0px" ? "-250px" : "0px";
+}
+
+function showTab(id) {
+  document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function login() {
+  let name = document.getElementById("username").value;
+  if (!name) return alert("Name eingeben!");
+  user = name;
+  localStorage.setItem("user", name);
+  showTab("roulette");
+}
+
+function allIn(id) {
+  document.getElementById(id).value = money;
+}
+
+/* 🎡 Roulette Animation */
+function spin() {
+  let bet = Number(document.getElementById("betR").value);
+  if (bet > money) return alert("Zu wenig Geld!");
+
+  let deg = Math.floor(Math.random() * 360) + 720;
+  document.getElementById("wheel").style.transform = "rotate(" + deg + "deg)";
+
+  setTimeout(() => {
+    let win = Math.random() < 0.5;
+    if (win) {
+      money += bet;
+      rResult.innerText = "Gewonnen!";
+    } else {
+      money -= bet;
+      rResult.innerText = "Verloren!";
+    }
+    update();
+  }, 2000);
+}
+
+/* 🃏 Blackjack */
+function playBJ() {
+  let bet = Number(document.getElementById("betB").value);
+  if (bet > money) return alert("Zu wenig Geld!");
+
+  let p = Math.floor(Math.random()*11)+11;
+  let d = Math.floor(Math.random()*11)+11;
+
+  if (p > d) {
+    money += bet;
+    bjResult.innerText = "Gewonnen!";
+  } else {
+    money -= bet;
+    bjResult.innerText = "Verloren!";
+  }
+
+  update();
+}
+
+update();
+</script>
+
+</body>
+</html>
